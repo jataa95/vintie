@@ -21,8 +21,15 @@ Bag, saved items and recently viewed are stored in the shopper's browser (localS
 | --- | --- |
 | Products, colours, prices, copy | `src/lib/products.ts` |
 | Phone, address, hours, Instagram | `src/lib/site.ts` |
-| Product photos | `public/media/products/*.webp` (1200×1600, 3:4) |
+| Product photos | `public/media/products/*.webp` (1200×1600, 3:4) plus a `-sm.webp` copy (600px) |
 | Lookbook videos | `public/media/video/*.mp4` + `*-poster.webp` |
+
+Images skip Vercel's Image Optimization API (no quota to run out). `src/lib/image-loader.ts` serves the `-sm` copy to small slots and phones, and the full file elsewhere. Every new photo needs both versions:
+
+```bash
+convert photo.jpg -resize 1200x1600^ -gravity center -extent 1200x1600 -strip -quality 78 public/media/products/name.webp
+convert public/media/products/name.webp -resize 600x -strip -quality 74 public/media/products/name-sm.webp
+```
 
 To add a product, put its photos in `public/media/products/` and add an entry to `products` in `src/lib/products.ts`. The shop, sitemap and search pick it up automatically.
 
