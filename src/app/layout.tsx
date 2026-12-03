@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Instrument_Serif } from "next/font/google";
+import { Archivo, Geist_Mono } from "next/font/google";
 import { BagDrawer, Toast } from "@/components/bag-drawer";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
@@ -12,11 +12,9 @@ const archivo = Archivo({
   axes: ["wdth"],
 });
 
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
+const mono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -37,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#121212",
+  themeColor: "#0d0d0d",
 };
 
 const jsonLd = {
@@ -67,9 +65,9 @@ const jsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-NG" className={`${archivo.variable} ${instrument.variable} antialiased`}>
+    <html lang="en-NG" className={`${archivo.variable} ${mono.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-fg focus:px-4 focus:py-2 focus:text-bg">
           Skip to content
         </a>
         <Header />

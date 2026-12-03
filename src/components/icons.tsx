@@ -92,3 +92,18 @@ export const PhoneIcon = ({ className = "size-5" }: P) => (
     <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z" />
   </svg>
 );
+export const PlayIcon = ({ className = "size-4" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+    <path d="M7 4.5v15l12-7.5-12-7.5Z" />
+  </svg>
+);
+export const PauseIcon = ({ className = "size-4" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+    <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+  </svg>
+);
+export const ArrowLeftIcon = ({ className = "size-4" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}>
+    <path d="M19 12H5M11 6l-6 6 6 6" />
+  </svg>
+);

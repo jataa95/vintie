@@ -1,23 +1,31 @@
 @import "tailwindcss";
 
+/*
+ * Vintie "after hours" theme: graphite like the showroom's slatted walls,
+ * chrome-white type, and the red block from the logo as the only accent.
+ * Colours are semantic so a section can flip to light with `.light`.
+ */
 @theme {
-  --color-paper: #f3f1ec;
-  --color-paper-2: #e9e6df;
-  --color-ink: #121212;
-  --color-ink-2: #2a2a2a;
-  --color-mute: #6f6c66;
-  --color-line: #d8d4cb;
-  --color-red: #d8232a;
-  --color-red-deep: #b01a20;
-  --color-concrete: #1b1b1b;
+  --color-bg: #0d0d0d;
+  --color-surface: #151515;
+  --color-surface-2: #1e1e1e;
+  --color-fg: #eeebe5;
+  --color-mute: #8f8b84;
+  --color-line: #2b2a28;
+  --color-line-strong: #4a4845;
+  --color-red: #e1262d;
+  --color-red-deep: #b81c22;
+  --color-whatsapp: #1f7a4d;
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-rise: rise 0.9s var(--ease-out-soft) both;
   --animate-fade: fade 0.5s ease both;
+  --animate-drop: drop 0.6s var(--ease-out-soft) both;
+  --animate-marquee: marquee 38s linear infinite;
 
   @keyframes rise {
     from {
@@ -37,17 +45,36 @@
       opacity: 1;
     }
   }
+  @keyframes drop {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    color-scheme: dark;
+    background: var(--color-bg);
   }
   body {
-    background: var(--color-paper);
-    color: var(--color-ink);
+    background: var(--color-bg);
+    color: var(--color-fg);
     font-family: var(--font-sans);
+  }
+  button,
+  select {
+    text-transform: inherit;
   }
   ::selection {
     background: var(--color-red);
@@ -60,46 +87,62 @@
 }
 
 @layer components {
+  /* A light section inside the dark site. */
+  .light {
+    --color-bg: #e9e7e2;
+    --color-surface: #f6f5f2;
+    --color-surface-2: #dddad3;
+    --color-fg: #111111;
+    --color-mute: #67635d;
+    --color-line: #cfcbc3;
+    --color-line-strong: #9c978f;
+    color-scheme: light;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
   /* Echoes the slatted wall in the Vintie showroom. */
   .slats {
     background-image: repeating-linear-gradient(
       90deg,
-      transparent 0 22px,
-      rgb(0 0 0 / 0.045) 22px 24px
+      transparent 0 26px,
+      color-mix(in srgb, var(--color-fg) 4%, transparent) 26px 28px
     );
   }
-  .slats-dark {
-    background-image: repeating-linear-gradient(
-      90deg,
-      transparent 0 22px,
-      rgb(255 255 255 / 0.05) 22px 24px
-    );
-  }
+
   .display {
     font-family: var(--font-sans);
-    font-variation-settings: "wdth" 72;
+    font-variation-settings: "wdth" 125;
     font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 0.9;
+    letter-spacing: -0.035em;
+    line-height: 0.88;
     text-transform: uppercase;
   }
-  .eyebrow {
+  .outline-text {
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1.5px currentColor;
+  }
+  .label {
+    font-family: var(--font-mono);
     font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
+
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
+    gap: 0.65rem;
     height: 3.25rem;
     padding: 0 1.5rem;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+    white-space: nowrap;
     transition:
       background-color 0.2s,
       color 0.2s,
@@ -109,12 +152,13 @@
   .btn:active {
     transform: scale(0.98);
   }
-  .btn-ink {
-    background: var(--color-ink);
-    color: white;
+  .btn-solid {
+    background: var(--color-fg);
+    color: var(--color-bg);
   }
-  .btn-ink:hover {
+  .btn-solid:hover {
     background: var(--color-red);
+    color: white;
   }
   .btn-red {
     background: var(--color-red);
@@ -123,23 +167,42 @@
   .btn-red:hover {
     background: var(--color-red-deep);
   }
-  .btn-line {
-    border: 1px solid currentColor;
+  .btn-ghost {
+    border: 1px solid var(--color-line-strong);
   }
-  .btn-line:hover {
-    background: var(--color-ink);
-    border-color: var(--color-ink);
+  .btn-ghost:hover {
+    border-color: var(--color-fg);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+  .btn-glass {
+    background: rgb(255 255 255 / 0.1);
     color: white;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    backdrop-filter: blur(10px);
+  }
+  .btn-glass:hover {
+    background: white;
+    color: #0d0d0d;
+  }
+  .btn-whatsapp {
+    background: var(--color-whatsapp);
+    color: white;
+  }
+  .btn-whatsapp:hover {
+    background: #17643e;
   }
   .btn[disabled] {
     opacity: 0.45;
     pointer-events: none;
   }
+
   .field {
     width: 100%;
-    height: 3rem;
+    height: 3.1rem;
     border: 1px solid var(--color-line);
-    background: white;
+    background: var(--color-surface);
+    color: var(--color-fg);
     padding: 0 0.9rem;
     font-size: 0.95rem;
     transition: border-color 0.2s;
@@ -148,10 +211,14 @@
     height: auto;
     padding: 0.75rem 0.9rem;
   }
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-mute) 70%, transparent);
+  }
   .field:focus {
     outline: none;
-    border-color: var(--color-ink);
+    border-color: var(--color-fg);
   }
+
   .link-underline {
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 1px;
@@ -162,6 +229,13 @@
   .link-underline:hover {
     background-size: 100% 1px;
   }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -169,6 +243,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

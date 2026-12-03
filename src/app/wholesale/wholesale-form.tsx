@@ -43,50 +43,52 @@ export function WholesaleForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+    <form onSubmit={submit} noValidate className="space-y-6">
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold">Your name</span>
+          <span className="label mb-2 block">Your name</span>
           <input name="name" className="field" autoComplete="name" />
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold">
-            Business <span className="font-normal text-mute">(optional)</span>
+          <span className="label mb-2 block">
+            Business <span className="text-mute">(optional)</span>
           </span>
           <input name="business" className="field" autoComplete="organization" />
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold">City / State</span>
+          <span className="label mb-2 block">City / State</span>
           <input name="city" className="field" placeholder="e.g. Ibadan" />
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold">Rough quantity</span>
+          <span className="label mb-2 block">Rough quantity</span>
           <input name="qty" className="field" placeholder="e.g. 40 pieces" />
         </label>
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold">Styles you want</legend>
-        <div className="flex flex-wrap gap-2">
-          {categories.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={picked.includes(c.id)}
-              onClick={() => toggle(c.id)}
-              className={`h-10 rounded-full px-4 text-sm font-semibold transition ${
-                picked.includes(c.id) ? "bg-ink text-white" : "border border-line bg-white hover:border-ink"
-              }`}
-            >
-              {c.label}
-            </button>
-          ))}
+        <legend className="label mb-2">Styles you want</legend>
+        <div className="flex flex-wrap gap-1.5">
+          {categories.map((c) => {
+            const on = picked.includes(c.id);
+            return (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggle(c.id)}
+                className={`label h-10 border px-4 transition ${on ? "border-fg bg-fg text-bg" : "border-line-strong text-mute hover:border-fg hover:text-fg"}`}
+              >
+                {on ? "✓ " : "+ "}
+                {c.label}
+              </button>
+            );
+          })}
         </div>
       </fieldset>
 
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold">
-          Colours, sizes or anything else <span className="font-normal text-mute">(optional)</span>
+        <span className="label mb-2 block">
+          Colours, sizes or anything else <span className="text-mute">(optional)</span>
         </span>
         <textarea name="details" rows={4} className="field" placeholder="e.g. 20 black henleys in L and XL, 20 navy zip polos" />
       </label>
@@ -97,7 +99,7 @@ export function WholesaleForm() {
         </p>
       )}
 
-      <button type="submit" className="btn btn-ink w-full sm:w-auto">
+      <button type="submit" className="btn btn-whatsapp w-full sm:w-auto">
         <WhatsAppIcon /> Send enquiry on WhatsApp
       </button>
     </form>

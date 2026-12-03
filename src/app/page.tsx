@@ -1,19 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ColourStory } from "@/components/colour-story";
-import { ArrowIcon, ClockIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/components/icons";
-import { LoopVideo } from "@/components/loop-video";
-import { ProductCard } from "@/components/product-card";
+import { HeroReel } from "@/components/hero-reel";
+import { ArrowIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/components/icons";
+import { ProductRail } from "@/components/product-rail";
 import { HoursTable, StoreStatus } from "@/components/store-status";
-import { categories, categoryCount, getProduct, products } from "@/lib/products";
+import { categories, categoryCount, categoryImage, getProduct, products } from "@/lib/products";
 import { formatNaira, site, whatsappLink } from "@/lib/site";
 
-const categoryCover: Record<string, string> = {
-  polos: "/media/products/textured-polo-duo.webp",
-  tees: "/media/products/jacquard-tee-duo.webp",
-  henleys: "/media/products/henley-navy.webp",
-  sweatshirts: "/media/products/layered-crew-khaki.webp",
-};
+const ticker = ["₦35,000 every piece", "Sizes M–2XL", "Free pick-up in Yaba", "Nationwide delivery", "Retail & wholesale", "Open 7 days"];
 
 const closeUps = [
   { src: "/media/products/jacquard-tee-taupe-detail.webp", title: "Woven dash", body: "Jacquard Dash Tee", href: "/shop/jacquard-dash-tee" },
@@ -22,292 +17,271 @@ const closeUps = [
   { src: "/media/products/ribbed-tee-cream-detail.webp", title: "Horizontal rib", body: "Ribbed Crew Tee", href: "/shop/ribbed-crew-tee" },
 ];
 
-const looks = [
-  { src: "/media/video/look-white.mp4", poster: "/media/video/look-white-poster.webp", caption: "Cream tee, black wide-leg trousers", n: "01" },
-  { src: "/media/video/look-stripe.mp4", poster: "/media/video/look-stripe-poster.webp", caption: "Stripes for the weekend", n: "02" },
-  { src: "/media/video/sweat-detail.mp4", poster: "/media/video/sweat-detail-poster.webp", caption: "Layered crew, up close", n: "03" },
-];
-
 export default function Home() {
-  const featured = [...products].sort((a, b) => a.rank - b.rank).slice(0, 4);
+  const ranked = [...products].sort((a, b) => a.rank - b.rank);
   const henley = getProduct("everyday-henley")!;
-  const hero = getProduct("jacquard-dash-tee")!;
+  const jacquard = getProduct("jacquard-dash-tee")!;
 
   return (
     <>
-      {/* HERO */}
-      <section className="slats relative overflow-hidden border-b border-line">
-        <div className="mx-auto grid max-w-[1440px] gap-10 px-4 pb-12 pt-10 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-6 lg:pb-16 lg:pt-14">
-          <div className="flex flex-col justify-between">
-            <div>
-              <p className="eyebrow flex animate-rise items-center gap-3 text-mute">
-                <span className="h-px w-8 bg-red" /> Menswear · Yaba, Lagos
-              </p>
-              <h1 className="display mt-6 animate-rise text-[17vw] [animation-delay:80ms] sm:text-[13vw] lg:text-[8.6rem] xl:text-[10rem]">
-                Dress
-                <br />
-                quiet<span className="text-red">.</span>
-                <br />
-                <span className="font-serif text-[0.78em] font-normal normal-case italic tracking-normal">get noticed.</span>
-              </h1>
-              <p className="mt-8 max-w-md animate-rise text-lg text-ink-2 [animation-delay:160ms]">
-                Polos, henleys, tees and sweatshirts in textured fabrics and quiet colours. Made for Lagos heat, cut to look sharp from 10am to late.
-              </p>
-              <div className="mt-8 flex animate-rise flex-wrap gap-3 [animation-delay:240ms]">
-                <Link href="/shop" className="btn btn-ink">
-                  Shop the rail <ArrowIcon />
-                </Link>
-                <a href="#visit" className="btn btn-line">
-                  Visit the store
-                </a>
-              </div>
-            </div>
+      <HeroReel />
 
-            <dl className="mt-12 grid grid-cols-3 border-t border-ink/80 pt-5 text-sm">
-              <div>
-                <dt className="eyebrow text-[0.6rem] text-mute">Every piece</dt>
-                <dd className="display mt-1 text-2xl sm:text-4xl">{formatNaira(35000)}</dd>
-              </div>
-              <div>
-                <dt className="eyebrow text-[0.6rem] text-mute">Sizes</dt>
-                <dd className="display mt-1 text-2xl sm:text-4xl">M–2XL</dd>
-              </div>
-              <div>
-                <dt className="eyebrow text-[0.6rem] text-mute">Delivery</dt>
-                <dd className="display mt-1 text-2xl sm:text-4xl">Nationwide</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="relative">
-            <div className="relative aspect-[3/4] overflow-hidden bg-ink lg:aspect-auto lg:h-full lg:min-h-[640px]">
-              <Image
-                src="/media/products/lifestyle-full.webp"
-                alt="A man wearing the Vintie Jacquard Dash Tee in taupe with black wide-leg trousers"
-                fill
-                priority
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-              <Link
-                href={`/shop/${hero.slug}`}
-                className="group absolute inset-x-4 bottom-4 flex items-center gap-4 bg-white/95 p-3 pr-5 backdrop-blur transition hover:bg-white sm:inset-x-auto sm:left-4"
-              >
-                <Image src={hero.colours[0].images[2]} alt="" width={56} height={75} className="h-[75px] w-14 object-cover" />
-                <span>
-                  <span className="eyebrow block text-[0.6rem] text-red">On him</span>
-                  <span className="block font-semibold">{hero.name}</span>
-                  <span className="block text-sm text-mute">Taupe · {formatNaira(hero.price)}</span>
+      {/* TICKER */}
+      <div className="overflow-hidden bg-red py-3 text-white" aria-label="Store highlights">
+        <ul className="flex w-max animate-marquee">
+          {[0, 1].map((copy) => (
+            <li key={copy} className="flex shrink-0" aria-hidden={copy === 1}>
+              {ticker.map((t) => (
+                <span key={t} className="label flex items-center gap-8 pr-8 text-[0.75rem]">
+                  {t} <span className="size-1.5 bg-white" />
                 </span>
-                <ArrowIcon className="ml-2 size-4 transition group-hover:translate-x-1" />
-              </Link>
-            </div>
-            <span className="eyebrow absolute -left-3 top-6 hidden origin-left -rotate-90 text-mute lg:block">Est. Yaba · Lagos</span>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* RAIL */}
+      <section id="rail" className="scroll-mt-16 py-20 lg:py-28">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
+          <SectionHead n="01" eyebrow="On the rail now" title="New in & most picked" link={{ href: "/shop", label: `Shop all ${products.length}` }} />
+          <div className="mt-10">
+            <ProductRail products={ranked} label="Products" />
           </div>
         </div>
       </section>
 
-      {/* CATEGORIES */}
-      <section className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:py-28">
-        <SectionHead eyebrow="The rail" title="Shop by style" link={{ href: "/shop", label: "Shop all" }} />
-        <div className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {categories.map((c, i) => (
-            <Link key={c.id} href={`/shop?c=${c.id}`} className="group relative aspect-[3/4] overflow-hidden bg-paper-2">
-              <Image
-                src={categoryCover[c.id]}
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 25vw, 50vw"
-                className="object-cover transition duration-700 ease-[var(--ease-out-soft)] group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/0" />
-              <span className="eyebrow absolute left-3 top-3 text-white/80">0{i + 1}</span>
-              <div className="absolute inset-x-3 bottom-3 text-white sm:inset-x-4 sm:bottom-4">
-                <p className="display text-[2rem] sm:text-5xl">{c.label}</p>
-                <p className="mt-1 flex items-center justify-between text-sm text-white/80">
-                  <span className="hidden sm:inline">{c.note}</span>
-                  <span className="tabular-nums">{categoryCount(c.id)} {categoryCount(c.id) === 1 ? "style" : "styles"}</span>
-                </p>
-              </div>
-            </Link>
-          ))}
+      {/* CATEGORY INDEX */}
+      <section className="border-t border-line py-20 lg:py-28">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
+          <SectionHead n="02" eyebrow="The index" title="Shop by style" />
+          <ul className="mt-12 border-t border-line">
+            {categories.map((c, i) => (
+              <li key={c.id} className="border-b border-line">
+                <Link href={`/shop?c=${c.id}`} className="group relative flex items-center gap-4 py-5 sm:gap-8 sm:py-7">
+                  <span className="label hidden w-8 text-mute sm:block">0{i + 1}</span>
+                  <span className="relative size-16 shrink-0 overflow-hidden bg-surface sm:hidden">
+                    <Image src={categoryImage[c.id]} alt="" fill sizes="64px" className="object-cover" />
+                  </span>
+                  <span className="display text-[7.4vw] transition duration-500 ease-[var(--ease-out-soft)] group-hover:translate-x-3 group-hover:text-red sm:text-7xl xl:text-8xl">
+                    {c.label}
+                  </span>
+                  <span className="ml-auto hidden max-w-[16rem] text-right text-sm text-mute md:block">{c.note}</span>
+                  <span className="label hidden shrink-0 text-mute sm:inline">
+                    {categoryCount(c.id)} {categoryCount(c.id) === 1 ? "style" : "styles"}
+                  </span>
+                  <ArrowIcon className="hidden size-6 shrink-0 transition group-hover:-rotate-45 group-hover:text-red sm:block" />
+                  {/* Hover preview (desktop) */}
+                  <span className="pointer-events-none absolute left-[46%] top-1/2 z-10 hidden aspect-[3/4] w-44 -translate-y-1/2 rotate-3 scale-90 overflow-hidden opacity-0 shadow-2xl transition duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-0 group-hover:scale-100 group-hover:opacity-100 lg:block">
+                    <Image src={categoryImage[c.id]} alt="" fill sizes="176px" className="object-cover" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* FEATURED */}
-      <section className="border-y border-line bg-white">
-        <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:py-28">
-          <SectionHead eyebrow="Most picked" title="On the rail now" link={{ href: "/shop", label: `All ${products.length} styles` }} />
-          <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 lg:grid-cols-4 lg:gap-x-4">
-            {featured.map((p) => (
-              <ProductCard key={p.slug} product={p} />
-            ))}
+      {/* SPOTLIGHT */}
+      <section className="light">
+        <div className="mx-auto grid max-w-[1600px] lg:grid-cols-2">
+          <div className="relative min-h-[520px] lg:min-h-[860px]">
+            <Image
+              src="/media/products/lifestyle-full.webp"
+              alt="A man wearing the Vintie Jacquard Dash Tee in taupe with black wide-leg trousers"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+            <span className="label absolute left-4 top-4 bg-red px-2 py-1 text-white sm:left-6 sm:top-6">{jacquard.badge}</span>
+          </div>
+          <div className="flex flex-col justify-between gap-12 px-4 py-14 sm:px-10 lg:px-16 lg:py-20">
+            <div>
+              <p className="label text-mute">(03) The one people ask about</p>
+              <h2 className="display mt-5 text-5xl sm:text-6xl xl:text-7xl">
+                Jacquard
+                <br />
+                Dash Tee
+              </h2>
+              <p className="mt-6 max-w-md text-mute">{jacquard.description}</p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              {[jacquard.colours[0].images[1], jacquard.colours[0].images[2], jacquard.colours[1].images[0]].map((src, i) => (
+                <div key={src} className="relative aspect-[3/4] overflow-hidden bg-surface-2">
+                  <Image src={src} alt="" fill sizes="(min-width: 1024px) 14vw, 30vw" className={`object-cover ${i === 0 ? "scale-150" : ""}`} />
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-6 border-t border-line pt-6">
+              <div>
+                <p className="font-mono text-2xl">{formatNaira(jacquard.price)}</p>
+                <p className="label mt-1 text-mute">{jacquard.colours.map((c) => c.name).join(" / ")} · M–2XL</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {jacquard.colours.map((c, i) => (
+                  <Link
+                    key={c.name}
+                    href={`/shop/${jacquard.slug}${i ? `?colour=${c.name}` : ""}`}
+                    className={`btn ${i === 0 ? "btn-solid" : "btn-ghost"}`}
+                  >
+                    <span className="size-3 rounded-full" style={{ backgroundColor: c.hex }} /> Shop {c.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* COLOUR STORY */}
-      <section className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:py-28">
-        <ColourStory product={henley} />
+      <section className="py-20 lg:py-28">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
+          <ColourStory product={henley} />
+        </div>
       </section>
 
       {/* CLOSE-UPS */}
-      <section className="slats-dark bg-concrete text-white">
-        <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:py-28">
-          <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
+      <section className="slats border-t border-line py-20 lg:py-28">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
             <div>
-              <p className="eyebrow text-red">Up close</p>
-              <h2 className="display mt-4 text-6xl sm:text-7xl">
+              <p className="label text-mute">(05) Up close</p>
+              <h2 className="display mt-5 text-5xl sm:text-6xl xl:text-7xl">
                 Plain from afar.
                 <br />
-                <span className="text-white/40">Texture up close.</span>
+                <span className="outline-text">Texture up close.</span>
               </h2>
             </div>
-            <p className="max-w-md text-white/60 lg:justify-self-end">
-              Most of our pieces look simple across the room. Up close you see the weave, the rib and the stitching. Tap a swatch to see the piece.
+            <p className="max-w-md text-mute lg:justify-self-end">
+              Most of our pieces look simple across the room. Up close you see the weave, the rib and the stitching.
             </p>
           </div>
           <div className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-            {closeUps.map((c) => (
-              <Link key={c.src} href={c.href} className="group">
-                <div className="relative aspect-square overflow-hidden rounded-full border border-white/10">
+            {closeUps.map((c, i) => (
+              <Link key={c.src} href={c.href} className="group block">
+                <div className="relative aspect-square overflow-hidden bg-surface">
                   <Image
                     src={c.src}
                     alt={`${c.body} fabric close-up`}
                     fill
                     sizes="(min-width: 1024px) 25vw, 50vw"
-                    className="scale-[1.6] object-cover transition duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.85]"
+                    className="scale-[1.7] object-cover transition duration-1000 ease-[var(--ease-out-soft)] group-hover:scale-[2.1]"
                   />
+                  <span className="label absolute left-3 top-3 text-white mix-blend-difference">0{i + 1}</span>
                 </div>
-                <p className="mt-4 text-center font-semibold">{c.title}</p>
-                <p className="text-center text-sm text-white/50 group-hover:text-white">{c.body} →</p>
+                <div className="mt-3 flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold">{c.title}</p>
+                    <p className="label mt-1 text-mute group-hover:text-fg">{c.body}</p>
+                  </div>
+                  <ArrowIcon className="mt-1 size-4 shrink-0 transition group-hover:-rotate-45 group-hover:text-red" />
+                </div>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* LOOKBOOK */}
-      <section className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:py-28" id="lookbook">
-        <SectionHead eyebrow="Lookbook" title="Worn in Lagos" link={{ href: site.instagram, label: `More on ${site.instagramHandle}`, external: true }} />
-        <div className="mt-10 grid snap-x snap-mandatory grid-flow-col auto-cols-[78%] gap-3 overflow-x-auto pb-4 sm:auto-cols-[45%] lg:grid-flow-row lg:grid-cols-3 lg:gap-4 lg:overflow-visible">
-          {looks.map((l) => (
-            <figure key={l.src} className="snap-start">
-              <div className="relative aspect-[9/16] overflow-hidden bg-ink lg:aspect-[4/5]">
-                <LoopVideo src={l.src} poster={l.poster} label={l.caption} className="absolute inset-0 size-full object-cover" />
-                <span className="display absolute left-4 top-4 text-5xl text-white/90 mix-blend-difference">{l.n}</span>
-              </div>
-              <figcaption className="mt-3 text-sm text-mute">{l.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
       {/* VISIT */}
-      <section id="visit" className="scroll-mt-20 bg-ink text-white">
-        <div className="mx-auto grid max-w-[1440px] lg:grid-cols-2">
-          <div className="relative min-h-[420px] lg:min-h-[720px]">
-            <Image
-              src="/media/products/textured-polo-sand-hanger.webp"
-              alt="A polo on the rail at the Vintie store in Yaba"
-              fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover opacity-90"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent to-ink/30" />
-          </div>
+      <section id="visit" className="light scroll-mt-16">
+        <div className="mx-auto grid max-w-[1600px] lg:grid-cols-[1.1fr_1fr]">
           <div className="px-4 py-16 sm:px-10 lg:px-16 lg:py-24">
-            <p className="eyebrow text-red">Visit the store</p>
-            <h2 className="display mt-4 text-6xl sm:text-7xl">
+            <p className="label text-mute">(06) Visit the store</p>
+            <h2 className="display mt-5 text-5xl sm:text-6xl xl:text-7xl">
               Try it on
               <br />
-              in Yaba.
+              in Yaba<span className="text-red">.</span>
             </h2>
-            <p className="mt-6 max-w-md text-white/60">
-              Every piece on this site is on the rail in the store, in every size from M to 2XL. Come and feel the fabrics, try a few fits, and pay in store.
+            <p className="mt-6 max-w-md text-mute">
+              Every piece on this site is on the rail in the store, in every size from M to 2XL. Feel the fabrics, try a few fits and pay in store.
             </p>
 
-            <div className="mt-10 grid gap-8 sm:grid-cols-2">
-              <div className="space-y-5">
-                <div className="flex gap-3">
+            <div className="mt-10 grid gap-10 sm:grid-cols-2">
+              <ul className="space-y-5">
+                <li className="flex gap-3">
                   <PinIcon className="mt-0.5 size-5 shrink-0 text-red" />
                   <p>
                     {site.address.line1}
                     <br />
-                    <span className="text-white/60">{site.address.line2}</span>
+                    <span className="text-mute">{site.address.line2}</span>
                   </p>
-                </div>
-                <div className="flex gap-3">
-                  <ClockIcon className="mt-0.5 size-5 shrink-0 text-red" />
-                  <StoreStatus className="text-white" />
-                </div>
-                <div className="flex gap-3">
+                </li>
+                <li className="flex gap-3">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center">
+                    <span className="size-2 rounded-full bg-red" />
+                  </span>
+                  <StoreStatus className="label" />
+                </li>
+                <li className="flex gap-3">
                   <PhoneIcon className="mt-0.5 size-5 shrink-0 text-red" />
-                  <a href={`tel:+${site.phoneIntl}`} className="hover:underline">
+                  <a href={`tel:+${site.phoneIntl}`} className="font-mono hover:underline">
                     {site.phoneDisplay}
                   </a>
-                </div>
-              </div>
+                </li>
+              </ul>
               <HoursTable />
             </div>
 
-            <div className="mt-10 flex flex-wrap gap-3">
+            <div className="mt-10 flex flex-wrap gap-2">
               <a href={site.address.mapsUrl} target="_blank" rel="noreferrer" className="btn btn-red">
                 Get directions <ArrowIcon />
               </a>
-              <a href={whatsappLink("Hi Vintie, I'd like to visit the store. Is my size available?")} target="_blank" rel="noreferrer" className="btn btn-line">
+              <a href={whatsappLink("Hi Vintie, I'd like to visit the store. Is my size available?")} target="_blank" rel="noreferrer" className="btn btn-ghost">
                 <WhatsAppIcon /> Check stock first
               </a>
             </div>
+          </div>
+          <div className="relative min-h-[460px] lg:min-h-0">
+            <Image
+              src="/media/products/textured-polo-sand-hanger.webp"
+              alt="A polo on the rail against the slatted wall at the Vintie store"
+              fill
+              sizes="(min-width: 1024px) 48vw, 100vw"
+              className="object-cover"
+            />
           </div>
         </div>
       </section>
 
       {/* WHOLESALE */}
-      <section className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6">
-        <div className="slats relative grid items-center gap-8 border border-ink p-8 sm:p-12 lg:grid-cols-[1fr_auto]">
+      <section className="bg-red text-white">
+        <Link href="/wholesale" className="group mx-auto grid max-w-[1600px] gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-end lg:px-10 lg:py-20">
           <div>
-            <p className="eyebrow text-red">Wholesale &amp; retail</p>
-            <h2 className="display mt-3 text-5xl sm:text-6xl">Stocking a store? Kitting out a team?</h2>
-            <p className="mt-4 max-w-xl text-mute">
+            <p className="label text-white/80">(07) Wholesale &amp; trade</p>
+            <h2 className="display mt-5 text-[9vw] sm:text-6xl xl:text-7xl">
+              Stocking a store?
+              <br />
+              Kitting out a team?
+            </h2>
+            <p className="mt-6 max-w-xl text-white/80">
               We supply retailers and businesses across Nigeria. Tell us the styles, colours and quantities, and we will send a quote.
             </p>
           </div>
-          <Link href="/wholesale" className="btn btn-ink">
-            Get a wholesale quote <ArrowIcon />
-          </Link>
-        </div>
+          <span className="btn bg-white text-black transition group-hover:bg-black group-hover:text-white">
+            Get a quote <ArrowIcon />
+          </span>
+        </Link>
       </section>
     </>
   );
 }
 
-function SectionHead({
-  eyebrow,
-  title,
-  link,
-}: {
-  eyebrow: string;
-  title: string;
-  link?: { href: string; label: string; external?: boolean };
-}) {
+function SectionHead({ n, eyebrow, title, link }: { n: string; eyebrow: string; title: string; link?: { href: string; label: string } }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="flex flex-wrap items-end justify-between gap-6">
       <div>
-        <p className="eyebrow text-red">{eyebrow}</p>
-        <h2 className="display mt-3 text-5xl sm:text-6xl lg:text-7xl">{title}</h2>
+        <p className="label text-mute">
+          ({n}) {eyebrow}
+        </p>
+        <h2 className="display mt-5 text-5xl sm:text-6xl xl:text-7xl">{title}</h2>
       </div>
-      {link &&
-        (link.external ? (
-          <a href={link.href} target="_blank" rel="noreferrer" className="link-underline inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-widest">
-            {link.label} <ArrowIcon />
-          </a>
-        ) : (
-          <Link href={link.href} className="link-underline inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-widest">
-            {link.label} <ArrowIcon />
-          </Link>
-        ))}
+      {link && (
+        <Link href={link.href} className="label link-underline inline-flex items-center gap-2 pb-1">
+          {link.label} <ArrowIcon />
+        </Link>
+      )}
     </div>
   );
 }

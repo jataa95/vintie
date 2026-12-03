@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { CloseIcon, SearchIcon } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
 import { allColourNames, categories, products, type Category } from "@/lib/products";
@@ -19,6 +19,7 @@ export function ShopGrid() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const [dense, setDense] = useState(false);
 
   const category = (params.get("c") as Category | null) ?? null;
   const colour = params.get("colour");
@@ -65,106 +66,116 @@ export function ShopGrid() {
   }, [category, colour, q, sort]);
 
   const activeFilters = [category, colour, q].filter(Boolean).length;
+  const tabs: { id: Category | null; label: string; count: number }[] = [
+    { id: null, label: "All", count: products.length },
+    ...categories.map((c) => ({ id: c.id, label: c.label, count: products.filter((p) => p.category === c.id).length })),
+  ];
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pb-24 sm:px-6">
-      <div className="sticky top-16 z-30 -mx-4 border-b border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="-mx-1 flex flex-1 gap-1.5 overflow-x-auto px-1 py-0.5">
-            <Chip active={!category} onClick={() => update({ c: null })}>
-              All <span className="text-current/60">{products.length}</span>
-            </Chip>
-            {categories.map((c) => (
-              <Chip key={c.id} active={category === c.id} onClick={() => update({ c: category === c.id ? null : c.id })}>
-                {c.label} <span className="opacity-50">{products.filter((p) => p.category === c.id).length}</span>
-              </Chip>
-            ))}
+    <div className="mx-auto max-w-[1600px] px-4 pb-24 sm:px-6 lg:px-10">
+      <div className="sticky top-16 z-30 -mx-4 border-b border-line bg-bg/90 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
+          <div className="no-scrollbar -mx-1 flex flex-1 gap-5 overflow-x-auto px-1" role="tablist" aria-label="Category">
+            {tabs.map((t) => {
+              const on = category === t.id;
+              return (
+                <button
+                  key={t.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => update({ c: t.id })}
+                  className={`label relative flex shrink-0 items-start gap-1 py-2 transition ${on ? "text-fg" : "text-mute hover:text-fg"}`}
+                >
+                  {t.label}
+                  <sup className="text-[0.55rem]">{t.count}</sup>
+                  <span className={`absolute inset-x-0 -bottom-3 h-0.5 bg-red transition ${on ? "scale-x-100" : "scale-x-0"}`} />
+                </button>
+              );
+            })}
           </div>
 
-          <label className="relative flex h-10 items-center">
-            <SearchIcon className="pointer-events-none absolute left-3 size-4 text-mute" />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => update({ q: e.target.value })}
-              placeholder="Search"
-              className="h-10 w-40 border border-line bg-white pl-9 pr-3 text-sm outline-none focus:border-ink sm:w-52"
-              aria-label="Search the shop"
-            />
-          </label>
-
-          <label className="flex h-10 items-center gap-2 border border-line bg-white px-3 text-sm">
-            <span className="text-mute">Sort</span>
-            <select value={sort} onChange={(e) => update({ sort: e.target.value === "featured" ? null : e.target.value })} className="bg-transparent font-semibold outline-none">
-              {sorts.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <label className="relative flex h-10 flex-1 items-center sm:flex-none">
+              <SearchIcon className="pointer-events-none absolute left-3 size-4 text-mute" />
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => update({ q: e.target.value })}
+                placeholder="Search"
+                className="h-10 w-full border border-line bg-surface pl-9 pr-3 text-sm outline-none focus:border-fg sm:w-48"
+                aria-label="Search the shop"
+              />
+            </label>
+            <label className="label flex h-10 items-center gap-2 border border-line bg-surface px-3">
+              <span className="text-mute">Sort</span>
+              <select value={sort} onChange={(e) => update({ sort: e.target.value === "featured" ? null : e.target.value })} className="bg-transparent text-fg outline-none">
+                {sorts.map((s) => (
+                  <option key={s.id} value={s.id} className="bg-surface">
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="label hidden h-10 items-center border border-line xl:flex" role="group" aria-label="Grid density">
+              <button type="button" onClick={() => setDense(false)} aria-pressed={!dense} className={`h-full px-3 ${!dense ? "bg-fg text-bg" : "text-mute hover:text-fg"}`}>
+                4
+              </button>
+              <button type="button" onClick={() => setDense(true)} aria-pressed={dense} className={`h-full px-3 ${dense ? "bg-fg text-bg" : "text-mute hover:text-fg"}`}>
+                6
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-0.5">
-          <span className="eyebrow mr-1 shrink-0 text-[0.6rem] text-mute">Colour</span>
-          {colours.map((c) => (
-            <button
-              key={c.name}
-              type="button"
-              onClick={() => update({ colour: colour === c.name ? null : c.name })}
-              aria-pressed={colour === c.name}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-xs transition ${
-                colour === c.name ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-ink"
-              }`}
-            >
-              <span className="size-4 rounded-full border border-black/10" style={{ backgroundColor: c.hex }} />
-              {c.name}
-            </button>
-          ))}
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-line py-2.5">
+          <span className="label mr-2 shrink-0 text-[0.62rem] text-mute">Colour</span>
+          {colours.map((c) => {
+            const on = colour === c.name;
+            return (
+              <button
+                key={c.name}
+                type="button"
+                onClick={() => update({ colour: on ? null : c.name })}
+                aria-pressed={on}
+                className={`label flex shrink-0 items-center gap-1.5 border py-1 pl-1 pr-2.5 text-[0.62rem] transition ${
+                  on ? "border-fg bg-fg text-bg" : "border-line text-mute hover:border-line-strong hover:text-fg"
+                }`}
+              >
+                <span className="size-3.5 rounded-full ring-1 ring-white/15" style={{ backgroundColor: c.hex }} />
+                {c.name}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="flex items-center justify-between py-5 text-sm">
-        <p className="text-mute">
-          <span className="font-semibold text-ink">{list.length}</span> {list.length === 1 ? "style" : "styles"}
+      <div className="flex items-center justify-between py-6">
+        <p className="label text-mute">
+          Showing <span className="text-fg">{list.length}</span> {list.length === 1 ? "style" : "styles"}
         </p>
         {activeFilters > 0 && (
-          <button type="button" onClick={() => update({ c: null, colour: null, q: null })} className="inline-flex items-center gap-1 text-mute hover:text-red">
-            <CloseIcon className="size-4" /> Clear filters
+          <button type="button" onClick={() => update({ c: null, colour: null, q: null })} className="label inline-flex items-center gap-1.5 text-mute hover:text-red">
+            <CloseIcon className="size-3.5" /> Clear filters
           </button>
         )}
       </div>
 
       {list.length === 0 ? (
-        <div className="slats flex flex-col items-center gap-4 border border-line py-24 text-center">
-          <p className="display text-5xl">Not on the rail.</p>
+        <div className="slats flex flex-col items-center gap-5 border border-line py-24 text-center">
+          <p className="display text-4xl sm:text-5xl">Not on the rail.</p>
           <p className="max-w-sm text-mute">No styles match those filters. New stock lands often, so ask us what&apos;s coming.</p>
-          <a href={whatsappLink("Hi Vintie, what new styles do you have in?")} target="_blank" rel="noreferrer" className="btn btn-ink">
+          <a href={whatsappLink("Hi Vintie, what new styles do you have in?")} target="_blank" rel="noreferrer" className="btn btn-solid">
             Ask on WhatsApp
           </a>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 lg:gap-x-4 xl:grid-cols-4">
+        <div className={`grid grid-cols-2 gap-x-3 gap-y-12 md:grid-cols-3 lg:gap-x-4 ${dense ? "xl:grid-cols-6" : "xl:grid-cols-4"}`}>
           {list.map((p, i) => (
             <ProductCard key={`${p.slug}-${colour ?? ""}`} product={p} priority={i < 4} />
           ))}
         </div>
       )}
     </div>
-  );
-}
-
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition ${
-        active ? "bg-ink text-white" : "border border-line bg-white hover:border-ink"
-      }`}
-    >
-      {children}
-    </button>
   );
 }

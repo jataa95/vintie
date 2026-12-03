@@ -270,3 +270,10 @@ export function relatedProducts(slug: string, count = 4) {
   const rest = products.filter((p) => p.slug !== slug && p.category !== current.category);
   return [...same, ...rest].slice(0, count);
 }
+
+export const categoryImage: Record<Category, string> = {
+  polos: "/media/products/textured-polo-duo.webp",
+  tees: "/media/products/jacquard-tee-duo.webp",
+  henleys: "/media/products/henley-navy.webp",
+  sweatshirts: "/media/products/layered-crew-khaki.webp",
+};

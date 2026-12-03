@@ -1,31 +1,36 @@
 import Link from "next/link";
 import { categories } from "@/lib/products";
 import { site, whatsappLink } from "@/lib/site";
-import { InstagramIcon, WhatsAppIcon } from "./icons";
+import { ArrowIcon, InstagramIcon, WhatsAppIcon } from "./icons";
 import { Logo } from "./logo";
+import { StoreStatus } from "./store-status";
 
 export function Footer() {
   return (
-    <footer className="slats-dark bg-concrete text-white">
-      <div className="mx-auto max-w-[1440px] px-4 pt-16 sm:px-6">
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
-          <div>
-            <span className="text-5xl">
-              <Logo tone="white" withTagline />
-            </span>
-            <p className="mt-6 max-w-xs text-sm text-white/60">
-              Menswear for people who like their clothes quiet and well made. Retail and wholesale from Yaba, Lagos.
+    <footer className="relative overflow-hidden border-t border-line bg-bg">
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
+        <div className="grid gap-10 border-b border-line py-14 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:py-20">
+          <h2 className="display text-[11vw] sm:text-7xl lg:text-[5.5rem]">
+            Questions?
+            <br />
+            <span className="text-mute">Just ask.</span>
+          </h2>
+          <div className="space-y-5 lg:justify-self-end">
+            <p className="max-w-sm text-mute">
+              Sizes, stock, delivery or a fit check before you buy. We answer on WhatsApp during store hours.
             </p>
-            <div className="mt-6 flex gap-2">
-              <a href={site.instagram} target="_blank" rel="noreferrer" className="grid size-10 place-items-center border border-white/20 hover:border-white" aria-label="Vintie on Instagram">
-                <InstagramIcon />
+            <div className="flex flex-wrap gap-2">
+              <a href={whatsappLink()} target="_blank" rel="noreferrer" className="btn btn-whatsapp">
+                <WhatsAppIcon /> {site.phoneDisplay}
               </a>
-              <a href={whatsappLink()} target="_blank" rel="noreferrer" className="grid size-10 place-items-center border border-white/20 hover:border-white" aria-label="Chat with Vintie on WhatsApp">
-                <WhatsAppIcon />
+              <a href={site.instagram} target="_blank" rel="noreferrer" className="btn btn-ghost">
+                <InstagramIcon /> {site.instagramHandle}
               </a>
             </div>
           </div>
+        </div>
 
+        <div className="grid grid-cols-2 gap-10 py-12 lg:grid-cols-4">
           <FooterCol title="Shop">
             <FooterLink href="/shop">Shop all</FooterLink>
             {categories.map((c) => (
@@ -33,52 +38,48 @@ export function Footer() {
                 {c.label}
               </FooterLink>
             ))}
-            <FooterLink href="/wholesale">Wholesale</FooterLink>
           </FooterCol>
-
           <FooterCol title="Help">
             <FooterLink href="/help#size-guide">Size guide</FooterLink>
             <FooterLink href="/help#delivery">Delivery &amp; pick-up</FooterLink>
             <FooterLink href="/help#faq">FAQs</FooterLink>
             <FooterLink href="/saved">Saved items</FooterLink>
-            <FooterLink href="/checkout">Checkout</FooterLink>
+            <FooterLink href="/wholesale">Wholesale</FooterLink>
           </FooterCol>
-
-          <FooterCol title="Visit">
-            <li className="text-sm text-white/70">
+          <FooterCol title="Store">
+            <li className="text-sm text-fg/80">
               {site.address.line1}
               <br />
               {site.address.line2}
             </li>
-            <li className="text-sm text-white/70">
-              Mon–Sat 10am–8pm
-              <br />
-              Sun 1pm–8pm
-            </li>
             <li>
-              <a href={`tel:+${site.phoneIntl}`} className="text-sm text-white/70 hover:text-white">
-                {site.phoneDisplay}
+              <a href={site.address.mapsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-fg/80 hover:text-red">
+                Directions <ArrowIcon className="size-3.5" />
               </a>
             </li>
           </FooterCol>
+          <FooterCol title="Hours">
+            <li className="text-sm text-fg/80">Mon–Sat · 10am–8pm</li>
+            <li className="text-sm text-fg/80">Sun · 1pm–8pm</li>
+            <li className="label pt-1">
+              <StoreStatus className="text-mute" />
+            </li>
+          </FooterCol>
         </div>
+      </div>
 
-        <p
-          aria-hidden
-          className="display pointer-events-none mt-16 select-none overflow-hidden whitespace-nowrap text-[22vw] leading-[0.78] text-white/[0.06]"
-        >
-          Vintie Lagos
+      <div aria-hidden className="pointer-events-none select-none px-2 text-[19vw] leading-[0.8] text-surface-2">
+        <Logo className="w-full justify-center" />
+      </div>
+
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-2 px-4 py-6 font-mono text-[0.7rem] uppercase tracking-wider text-mute sm:flex-row sm:justify-between sm:px-6 lg:px-10">
+        <p>© Vintie® · Accessories | Wears · Yaba, Lagos</p>
+        <p>
+          Site by{" "}
+          <a href="https://ojdzn.vercel.app" target="_blank" rel="noreferrer" className="text-fg/80 hover:text-fg">
+            oj.dzn
+          </a>
         </p>
-
-        <div className="flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/50 sm:flex-row sm:justify-between">
-          <p>© Vintie®. Accessories | Wears. Yaba, Lagos.</p>
-          <p>
-            Site by{" "}
-            <a href="https://ojdzn.vercel.app" target="_blank" rel="noreferrer" className="text-white/70 hover:text-white">
-              oj.dzn
-            </a>
-          </p>
-        </div>
       </div>
     </footer>
   );
@@ -87,7 +88,7 @@ export function Footer() {
 function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="eyebrow mb-4 text-white/40">{title}</p>
+      <p className="label mb-4 text-mute">{title}</p>
       <ul className="space-y-2.5">{children}</ul>
     </div>
   );
@@ -96,7 +97,7 @@ function FooterCol({ title, children }: { title: string; children: React.ReactNo
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="text-sm text-white/70 hover:text-white">
+      <Link href={href} className="link-underline text-sm text-fg/80 hover:text-fg">
         {children}
       </Link>
     </li>

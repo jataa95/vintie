@@ -61,15 +61,15 @@ export function HoursTable() {
   // Show Monday first.
   const order = [1, 2, 3, 4, 5, 6, 0];
   return (
-    <dl className="divide-y divide-white/10 text-sm">
+    <dl className="divide-y divide-line font-mono text-[0.8rem]">
       {order.map((d) => {
         const h = site.hours[d];
         const isToday = d === today;
         return (
-          <div key={h.day} className={`flex justify-between py-2.5 ${isToday ? "text-white" : "text-white/60"}`}>
+          <div key={h.day} className={`flex justify-between py-2.5 ${isToday ? "text-fg" : "text-mute"}`}>
             <dt className="flex items-center gap-2">
               {h.day}
-              {isToday && <span className="eyebrow rounded-full bg-red px-2 py-0.5 text-[0.6rem] text-white">Today</span>}
+              {isToday && <span className="label bg-red px-1.5 py-0.5 text-[0.6rem] text-white">Today</span>}
             </dt>
             <dd className="tabular-nums">
               {formatHour(h.open)} – {formatHour(h.close)}

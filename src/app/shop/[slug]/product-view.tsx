@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { HeartIcon, MinusIcon, PlusIcon, RulerIcon, TruckIcon, WhatsAppIcon, CloseIcon, PinIcon } from "@/components/icons";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { CloseIcon, HeartIcon, MinusIcon, PinIcon, PlusIcon, RulerIcon, TruckIcon, WhatsAppIcon } from "@/components/icons";
 import { SizeGuideTable } from "@/components/size-guide";
 import { categoryLabel, type Product } from "@/lib/products";
 import { formatNaira, site, whatsappLink, type Size } from "@/lib/site";
@@ -27,12 +27,13 @@ export function ProductView({ product }: { product: Product }) {
   const colourName = picked ?? (product.colours.some((c) => c.name === urlColour) ? urlColour! : product.colours[0].name);
   const colour = product.colours.find((c) => c.name === colourName) ?? product.colours[0];
 
-  const [imageIndex, setImageIndex] = useState(0);
+  const [slide, setSlide] = useState(0);
   const [size, setSize] = useState<Size | null>(null);
   const [qty, setQty] = useState(1);
   const [sizeError, setSizeError] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const saved = useStore((s) => s.saved.includes(product.slug));
+  const track = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     actions.viewed(product.slug);
@@ -40,7 +41,8 @@ export function ProductView({ product }: { product: Product }) {
 
   function chooseColour(name: string) {
     setPicked(name);
-    setImageIndex(0);
+    setSlide(0);
+    track.current?.scrollTo({ left: 0 });
     const url = new URL(window.location.href);
     url.searchParams.set("colour", name);
     window.history.replaceState(null, "", url);
@@ -91,74 +93,77 @@ export function ProductView({ product }: { product: Product }) {
   }
 
   const images = colour.images;
-  const current = images[Math.min(imageIndex, images.length - 1)];
+  const odd = images.length % 2 === 1;
 
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-8 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
-      {/* Gallery */}
-      <div className="lg:sticky lg:top-20 lg:self-start">
-        <div className="flex flex-col-reverse gap-3 lg:flex-row">
-          {images.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto lg:w-20 lg:flex-col">
+    <div className="mx-auto grid max-w-[1600px] gap-8 pb-20 sm:px-6 lg:grid-cols-[1.35fr_1fr] lg:gap-14 lg:px-10">
+      {/* Gallery: swipe carousel on mobile, image grid on desktop */}
+      <div className="relative min-w-0">
+        <ul
+          ref={track}
+          key={colour.name}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            setSlide(Math.round(el.scrollLeft / el.clientWidth));
+          }}
+          className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto lg:grid lg:grid-cols-2 lg:gap-1.5 lg:overflow-visible"
+          aria-label={`${product.name} in ${colour.name}, ${images.length} ${images.length === 1 ? "image" : "images"}`}
+        >
+          {images.map((src, i) => {
+            const wide = images.length === 1 || (odd && i === 0);
+            return (
+              <li
+                key={src}
+                className={`relative aspect-[3/4] w-full shrink-0 snap-start overflow-hidden bg-surface ${wide ? "lg:col-span-2 lg:aspect-[4/5]" : ""}`}
+              >
+                <Image
+                  src={src}
+                  alt={`${product.name} in ${colour.name}, image ${i + 1} of ${images.length}`}
+                  fill
+                  priority={i === 0}
+                  sizes={wide ? "(min-width: 1024px) 55vw, 100vw" : "(min-width: 1024px) 28vw, 100vw"}
+                  className="animate-fade object-cover"
+                />
+              </li>
+            );
+          })}
+        </ul>
+        {product.badge && <span className="label absolute left-0 top-4 bg-red px-2 py-1 text-white">{product.badge}</span>}
+        {images.length > 1 && (
+          <div className="label pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between text-white lg:hidden">
+            <span className="bg-black/50 px-2 py-1 backdrop-blur">
+              {slide + 1} / {images.length}
+            </span>
+            <span className="flex gap-1.5">
               {images.map((src, i) => (
-                <button
-                  key={src}
-                  type="button"
-                  onClick={() => setImageIndex(i)}
-                  aria-label={`Show image ${i + 1}`}
-                  aria-current={i === imageIndex}
-                  className={`relative aspect-[3/4] w-16 shrink-0 overflow-hidden bg-paper-2 transition lg:w-full ${
-                    i === imageIndex ? "ring-2 ring-ink" : "opacity-60 hover:opacity-100"
-                  }`}
-                >
-                  <Image src={src} alt="" fill sizes="80px" className="object-cover" />
-                </button>
+                <span key={src} className={`h-0.5 w-5 ${i === slide ? "bg-white" : "bg-white/35"}`} />
               ))}
-            </div>
-          )}
-          <div className="relative aspect-[3/4] flex-1 overflow-hidden bg-paper-2">
-            <Image
-              key={current}
-              src={current}
-              alt={`${product.name} in ${colour.name}, image ${imageIndex + 1} of ${images.length}`}
-              fill
-              priority
-              sizes="(min-width: 1024px) 55vw, 100vw"
-              className="animate-fade object-cover"
-            />
-            {product.badge && <span className="eyebrow absolute left-4 top-4 bg-white px-2 py-1 text-[0.6rem]">{product.badge}</span>}
-            {images.length > 1 && (
-              <div className="absolute inset-x-0 bottom-0 flex justify-between p-3 lg:hidden">
-                <button type="button" onClick={() => setImageIndex((i) => (i - 1 + images.length) % images.length)} className="grid size-10 place-items-center rounded-full bg-white/90" aria-label="Previous image">
-                  ‹
-                </button>
-                <button type="button" onClick={() => setImageIndex((i) => (i + 1) % images.length)} className="grid size-10 place-items-center rounded-full bg-white/90" aria-label="Next image">
-                  ›
-                </button>
-              </div>
-            )}
+            </span>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Buy box */}
-      <div className="lg:pt-4">
-        <p className="eyebrow text-red">{categoryLabel(product.category)}</p>
-        <h1 className="display mt-3 text-5xl sm:text-6xl lg:text-7xl">{product.name}</h1>
-        <div className="mt-4 flex items-center gap-4">
-          <p className="text-2xl font-bold tabular-nums">{formatNaira(product.price)}</p>
-          <span className="flex items-center gap-1.5 text-sm text-emerald-700">
-            <span className="size-1.5 rounded-full bg-emerald-600" /> In store now
+      <div className="min-w-0 px-4 sm:px-0 lg:sticky lg:top-24 lg:self-start">
+        <p className="label text-mute">
+          {categoryLabel(product.category)} <span className="text-line-strong">/</span> {product.colours.length}{" "}
+          {product.colours.length === 1 ? "colour" : "colours"}
+        </p>
+        <h1 className="display mt-4 text-[8.6vw] sm:text-5xl xl:text-6xl">{product.name}</h1>
+        <div className="mt-5 flex items-center gap-4">
+          <p className="font-mono text-2xl tabular-nums">{formatNaira(product.price)}</p>
+          <span className="label flex items-center gap-1.5 text-emerald-400">
+            <span className="size-1.5 rounded-full bg-emerald-400" /> In store now
           </span>
         </div>
-        <p className="mt-5 max-w-lg text-ink-2">{product.description}</p>
+        <p className="mt-5 max-w-lg text-fg/75">{product.description}</p>
 
         {/* Colour */}
-        <fieldset className="mt-8">
-          <legend className="text-sm">
-            <span className="font-semibold">Colour:</span> <span className="text-mute">{colour.name}</span>
+        <fieldset className="mt-8 border-t border-line pt-6">
+          <legend className="label float-left w-full">
+            <span className="text-mute">Colour</span> <span className="ml-2">{colour.name}</span>
           </legend>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="clear-both flex flex-wrap gap-2 pt-3">
             {product.colours.map((c) => (
               <button
                 key={c.name}
@@ -167,26 +172,26 @@ export function ProductView({ product }: { product: Product }) {
                 aria-pressed={c.name === colour.name}
                 aria-label={c.name}
                 title={c.name}
-                className={`relative size-14 overflow-hidden border-2 bg-paper-2 transition ${c.name === colour.name ? "border-ink" : "border-transparent hover:border-line"}`}
+                className={`relative size-16 overflow-hidden bg-surface outline-offset-2 transition ${c.name === colour.name ? "outline outline-2 outline-fg" : "opacity-60 hover:opacity-100"}`}
               >
-                <Image src={c.images[0]} alt="" fill sizes="56px" className="object-cover object-[50%_35%] scale-150" />
-                <span className="absolute bottom-1 right-1 size-3 rounded-full border border-white" style={{ backgroundColor: c.hex }} />
+                <Image src={c.images[0]} alt="" fill sizes="64px" className="scale-150 object-cover object-[50%_35%]" />
+                <span className="absolute bottom-1 right-1 size-3 rounded-full ring-1 ring-white" style={{ backgroundColor: c.hex }} />
               </button>
             ))}
           </div>
         </fieldset>
 
         {/* Size */}
-        <fieldset className="mt-8" id="size-picker">
+        <fieldset className="mt-6" id="size-picker">
           <div className="flex items-center justify-between">
-            <legend className="text-sm">
-              <span className="font-semibold">Size:</span> <span className="text-mute">{size ?? "Choose a size"}</span>
+            <legend className="label">
+              <span className="text-mute">Size</span> <span className="ml-2">{size ?? "Choose one"}</span>
             </legend>
-            <button type="button" onClick={() => setGuideOpen(true)} className="inline-flex items-center gap-1.5 text-sm underline underline-offset-4 hover:text-red">
+            <button type="button" onClick={() => setGuideOpen(true)} className="label inline-flex items-center gap-1.5 text-mute underline-offset-4 hover:text-fg hover:underline">
               <RulerIcon className="size-4" /> Size guide
             </button>
           </div>
-          <div className="mt-3 grid grid-cols-4 gap-2">
+          <div className="mt-3 grid grid-cols-4 gap-1.5">
             {site.sizes.map((s) => (
               <button
                 key={s}
@@ -196,8 +201,8 @@ export function ProductView({ product }: { product: Product }) {
                   setSizeError(false);
                 }}
                 aria-pressed={size === s}
-                className={`h-12 border text-sm font-semibold transition ${
-                  size === s ? "border-ink bg-ink text-white" : `bg-white hover:border-ink ${sizeError ? "border-red" : "border-line"}`
+                className={`h-12 border font-mono text-sm font-semibold transition ${
+                  size === s ? "border-fg bg-fg text-bg" : `hover:border-fg ${sizeError ? "border-red" : "border-line-strong"}`
                 }`}
               >
                 {s}
@@ -213,19 +218,19 @@ export function ProductView({ product }: { product: Product }) {
         </fieldset>
 
         {/* Actions */}
-        <div className="mt-8 flex gap-2">
-          <div className="flex items-center border border-line bg-white">
-            <button type="button" className="grid size-12 place-items-center" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">
+        <div className="mt-6 flex gap-1.5">
+          <div className="flex items-center border border-line-strong">
+            <button type="button" className="grid size-12 place-items-center hover:text-red" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">
               <MinusIcon />
             </button>
-            <span className="w-8 text-center font-semibold tabular-nums" aria-live="polite">
+            <span className="w-7 text-center font-mono font-semibold tabular-nums" aria-live="polite">
               {qty}
             </span>
-            <button type="button" className="grid size-12 place-items-center" onClick={() => setQty((q) => Math.min(20, q + 1))} aria-label="Increase quantity">
+            <button type="button" className="grid size-12 place-items-center hover:text-red" onClick={() => setQty((q) => Math.min(20, q + 1))} aria-label="Increase quantity">
               <PlusIcon />
             </button>
           </div>
-          <button type="button" onClick={addToBag} className="btn btn-ink h-auto flex-1">
+          <button type="button" onClick={addToBag} className="btn btn-solid h-auto min-w-0 flex-1 px-3">
             Add to bag · {formatNaira(product.price * qty)}
           </button>
           <button
@@ -233,24 +238,24 @@ export function ProductView({ product }: { product: Product }) {
             onClick={() => actions.toggleSaved(product.slug)}
             aria-pressed={saved}
             aria-label={saved ? "Remove from saved" : "Save for later"}
-            className={`grid w-12 place-items-center border transition ${saved ? "border-red text-red" : "border-line bg-white hover:border-ink"}`}
+            className={`grid w-12 shrink-0 place-items-center border transition ${saved ? "border-red text-red" : "border-line-strong hover:border-fg"}`}
           >
             <HeartIcon filled={saved} />
           </button>
         </div>
-        <button type="button" onClick={buyOnWhatsApp} className="btn mt-2 w-full bg-[#1f7a4d] text-white hover:bg-[#17643e]">
+        <button type="button" onClick={buyOnWhatsApp} className="btn btn-whatsapp mt-1.5 w-full">
           <WhatsAppIcon /> Buy now on WhatsApp
         </button>
 
-        <ul className="mt-8 grid gap-3 border-y border-line py-5 text-sm sm:grid-cols-2">
-          <li className="flex gap-3">
+        <ul className="mt-6 grid gap-px bg-line text-sm sm:grid-cols-2">
+          <li className="flex gap-3 bg-bg p-4">
             <PinIcon className="size-5 shrink-0 text-red" />
             <span>
               <strong className="font-semibold">Free pick-up</strong>
               <span className="block text-mute">Yaba store, usually same day</span>
             </span>
           </li>
-          <li className="flex gap-3">
+          <li className="flex gap-3 bg-bg p-4">
             <TruckIcon className="size-5 shrink-0 text-red" />
             <span>
               <strong className="font-semibold">Nationwide delivery</strong>
@@ -259,62 +264,74 @@ export function ProductView({ product }: { product: Product }) {
           </li>
         </ul>
 
-        <div className="divide-y divide-line border-b border-line">
+        <div className="mt-2 divide-y divide-line border-y border-line">
           <Accordion title="Details" defaultOpen>
-            <ul className="list-inside list-disc space-y-1 text-mute marker:text-red">
+            <ul className="space-y-1.5 text-fg/75">
               {product.details.map((d) => (
-                <li key={d}>{d}</li>
+                <li key={d} className="flex gap-3">
+                  <span className="mt-2 h-px w-3 shrink-0 bg-red" />
+                  {d}
+                </li>
               ))}
             </ul>
           </Accordion>
           <Accordion title="Fit & sizing">
-            <p className="mb-4 text-mute">{product.fit}</p>
+            <p className="mb-4 text-fg/75">{product.fit}</p>
             <SizeGuideTable />
           </Accordion>
           <Accordion title="Delivery, pick-up & payment">
-            <div className="space-y-3 text-mute">
+            <div className="space-y-3 text-fg/75">
               <p>
-                <strong className="text-ink">Pick-up:</strong> free from {site.address.line1}, {site.address.line2}. We will message you on WhatsApp when it is ready.
+                <strong className="text-fg">Pick-up:</strong> free from {site.address.line1}, {site.address.line2}. We will message you on WhatsApp when it is ready.
               </p>
               <p>
-                <strong className="text-ink">Delivery:</strong> anywhere in Nigeria. The fee depends on your location and is confirmed on WhatsApp before you pay.
+                <strong className="text-fg">Delivery:</strong> anywhere in Nigeria. The fee depends on your location and is confirmed on WhatsApp before you pay.
               </p>
               <p>
-                <strong className="text-ink">Payment:</strong> bank transfer after we confirm your order, or pay in store.
+                <strong className="text-fg">Payment:</strong> bank transfer after we confirm your order, or pay in store.
               </p>
             </div>
           </Accordion>
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <div className="label mt-6 flex flex-wrap gap-x-6 gap-y-2 text-mute">
           <a
             href={whatsappLink(`Hi Vintie, I have a question about the ${product.name} (${colour.name}).`)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 underline underline-offset-4 hover:text-red"
+            className="inline-flex items-center gap-2 hover:text-fg"
           >
             <WhatsAppIcon className="size-4" /> Ask about this piece
           </a>
-          <button type="button" onClick={share} className="underline underline-offset-4 hover:text-red">
-            Share
+          <button type="button" onClick={share} className="hover:text-fg">
+            Share ↗
           </button>
         </div>
       </div>
 
-      {guideOpen && (
-        <div className="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label="Size guide">
-          <div className="absolute inset-0 animate-fade bg-ink/50" onClick={() => setGuideOpen(false)} />
-          <div className="relative w-full max-w-md animate-rise bg-paper p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <p className="display text-3xl">Size guide</p>
-              <button type="button" onClick={() => setGuideOpen(false)} className="p-2" aria-label="Close size guide">
-                <CloseIcon />
-              </button>
-            </div>
-            <SizeGuideTable />
-          </div>
+      {guideOpen && <SizeGuideModal onClose={() => setGuideOpen(false)} />}
+    </div>
+  );
+}
+
+function SizeGuideModal({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const fn = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", fn);
+    return () => window.removeEventListener("keydown", fn);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label="Size guide">
+      <div className="absolute inset-0 animate-fade bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-md animate-rise border border-line bg-bg p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <p className="display text-2xl">Size guide</p>
+          <button type="button" onClick={onClose} className="p-2 hover:text-red" aria-label="Close size guide">
+            <CloseIcon />
+          </button>
         </div>
-      )}
+        <SizeGuideTable />
+      </div>
     </div>
   );
 }
@@ -322,7 +339,7 @@ export function ProductView({ product }: { product: Product }) {
 function Accordion({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   return (
     <details className="group" open={defaultOpen}>
-      <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-semibold [&::-webkit-details-marker]:hidden">
+      <summary className="label flex cursor-pointer list-none items-center justify-between py-4 [&::-webkit-details-marker]:hidden">
         {title}
         <PlusIcon className="size-4 transition group-open:rotate-45" />
       </summary>

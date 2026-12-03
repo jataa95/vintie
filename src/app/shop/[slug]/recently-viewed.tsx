@@ -15,21 +15,23 @@ export function RecentlyViewed({ current }: { current: string }) {
     .slice(0, 6);
   if (items.length === 0) return null;
   return (
-    <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6">
-      <p className="eyebrow text-mute">Recently viewed</p>
-      <ul className="mt-5 flex gap-3 overflow-x-auto pb-2">
-        {items.map((p) => (
-          <li key={p.slug} className="w-36 shrink-0">
-            <Link href={`/shop/${p.slug}`} className="group block">
-              <div className="relative aspect-[3/4] overflow-hidden bg-paper-2">
-                <Image src={p.colours[0].images[0]} alt={p.name} fill sizes="144px" className="object-cover transition group-hover:scale-105" />
-              </div>
-              <p className="mt-2 truncate text-sm font-semibold">{p.name}</p>
-              <p className="text-xs text-mute">{formatNaira(p.price)}</p>
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <section className="border-t border-line">
+      <div className="mx-auto max-w-[1600px] px-4 py-14 sm:px-6 lg:px-10">
+        <p className="label text-mute">Recently viewed</p>
+        <ul className="no-scrollbar mt-6 flex gap-3 overflow-x-auto pb-2">
+          {items.map((p) => (
+            <li key={p.slug} className="w-36 shrink-0">
+              <Link href={`/shop/${p.slug}`} className="group block">
+                <div className="relative aspect-[3/4] overflow-hidden bg-surface">
+                  <Image src={p.colours[0].images[0]} alt={p.name} fill sizes="144px" className="object-cover transition duration-500 group-hover:scale-105" />
+                </div>
+                <p className="mt-2 truncate text-sm font-semibold">{p.name}</p>
+                <p className="label mt-0.5 text-mute">{formatNaira(p.price)}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

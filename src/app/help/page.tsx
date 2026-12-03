@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WhatsAppIcon } from "@/components/icons";
 import { SizeGuideTable } from "@/components/size-guide";
 import { site, whatsappLink } from "@/lib/site";
 
@@ -34,77 +35,87 @@ const faqs = [
   },
 ];
 
+const sections = [
+  { id: "size-guide", n: "01", label: "Size guide" },
+  { id: "delivery", n: "02", label: "Delivery & pick-up" },
+  { id: "faq", n: "03", label: "FAQs" },
+];
+
+const delivery = [
+  { title: "Pick up in Yaba", note: "Free", body: `${site.address.line1}, ${site.address.line2}. We message you when it is ready.` },
+  { title: "Within Lagos", note: "Rider", body: "Dispatch rider to your door. Fee confirmed on WhatsApp." },
+  { title: "Nationwide", note: "Every state", body: "Fee and timing confirmed on WhatsApp before you pay." },
+];
+
 export default function HelpPage() {
   return (
-    <>
-      <section className="slats border-b border-line">
-        <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:py-20">
-          <p className="eyebrow text-red">Help</p>
-          <h1 className="display mt-3 text-7xl sm:text-8xl">Good to know</h1>
-          <nav className="mt-8 flex flex-wrap gap-2" aria-label="Help sections">
-            {[
-              ["#size-guide", "Size guide"],
-              ["#delivery", "Delivery & pick-up"],
-              ["#faq", "FAQs"],
-            ].map(([href, label]) => (
-              <a key={href} href={href} className="rounded-full border border-ink px-4 py-2 text-sm font-semibold hover:bg-ink hover:text-white">
-                {label}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </section>
+    <div className="mx-auto grid max-w-[1600px] gap-10 px-4 pb-24 pt-14 sm:px-6 lg:grid-cols-[18rem_1fr] lg:gap-16 lg:px-10">
+      <aside className="lg:sticky lg:top-28 lg:self-start">
+        <p className="label text-mute">Vintie / Help</p>
+        <h1 className="display mt-5 text-6xl sm:text-7xl lg:text-6xl">
+          Good to
+          <br />
+          know<span className="text-red">.</span>
+        </h1>
+        <nav className="mt-8 border-t border-line" aria-label="Help sections">
+          {sections.map((s) => (
+            <a key={s.id} href={`#${s.id}`} className="label flex items-center gap-4 border-b border-line py-3.5 hover:text-red">
+              <span className="text-mute">{s.n}</span>
+              {s.label}
+            </a>
+          ))}
+        </nav>
+        <a href={whatsappLink("Hi Vintie, I have a question.")} target="_blank" rel="noreferrer" className="btn btn-whatsapp mt-6 w-full">
+          <WhatsAppIcon /> Ask us
+        </a>
+      </aside>
 
-      <div className="mx-auto max-w-[1440px] divide-y divide-line px-4 sm:px-6">
-        <section id="size-guide" className="grid scroll-mt-24 gap-8 py-16 lg:grid-cols-[1fr_1.4fr]">
-          <h2 className="display text-5xl">Size guide</h2>
-          <div className="max-w-xl">
+      <div className="divide-y divide-line border-y border-line">
+        <section id="size-guide" className="scroll-mt-24 py-12 first:pt-10">
+          <SectionTitle n="01">Size guide</SectionTitle>
+          <div className="mt-8 max-w-2xl">
             <SizeGuideTable />
           </div>
         </section>
 
-        <section id="delivery" className="grid scroll-mt-24 gap-8 py-16 lg:grid-cols-[1fr_1.4fr]">
-          <h2 className="display text-5xl">Delivery &amp; pick-up</h2>
-          <div className="grid max-w-xl gap-6 sm:grid-cols-2">
-            <div className="border border-line bg-white p-5">
-              <p className="font-semibold">Pick up in Yaba</p>
-              <p className="mt-1 text-sm text-mute">
-                Free. {site.address.line1}, {site.address.line2}. We message you when it is ready.
-              </p>
-            </div>
-            <div className="border border-line bg-white p-5">
-              <p className="font-semibold">Within Lagos</p>
-              <p className="mt-1 text-sm text-mute">Dispatch rider to your door. Fee confirmed on WhatsApp.</p>
-            </div>
-            <div className="border border-line bg-white p-5 sm:col-span-2">
-              <p className="font-semibold">Nationwide</p>
-              <p className="mt-1 text-sm text-mute">We ship to every state. Fee and timing confirmed on WhatsApp before you pay.</p>
-            </div>
-          </div>
-        </section>
-
-        <section id="faq" className="grid scroll-mt-24 gap-8 py-16 lg:grid-cols-[1fr_1.4fr]">
-          <h2 className="display text-5xl">FAQs</h2>
-          <div className="max-w-xl divide-y divide-line border-y border-line">
-            {faqs.map((f) => (
-              <details key={f.q} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <span className="text-xl text-red transition group-open:rotate-45">+</span>
-                </summary>
-                <p className="pb-5 text-mute">{f.a}</p>
-              </details>
+        <section id="delivery" className="scroll-mt-24 py-12">
+          <SectionTitle n="02">Delivery &amp; pick-up</SectionTitle>
+          <div className="mt-8 grid gap-px bg-line sm:grid-cols-3">
+            {delivery.map((d) => (
+              <div key={d.title} className="bg-bg p-5 sm:p-6">
+                <p className="label text-red">{d.note}</p>
+                <p className="mt-4 text-lg font-semibold">{d.title}</p>
+                <p className="mt-2 text-sm text-mute">{d.body}</p>
+              </div>
             ))}
           </div>
         </section>
 
-        <section className="py-16 text-center">
-          <p className="text-mute">Still stuck?</p>
-          <a href={whatsappLink("Hi Vintie, I have a question.")} target="_blank" rel="noreferrer" className="btn btn-ink mt-4">
-            Chat with us on WhatsApp
-          </a>
+        <section id="faq" className="scroll-mt-24 py-12">
+          <SectionTitle n="03">FAQs</SectionTitle>
+          <div className="mt-8 border-t border-line">
+            {faqs.map((f, i) => (
+              <details key={f.q} className="group border-b border-line">
+                <summary className="flex cursor-pointer list-none items-center gap-5 py-5 [&::-webkit-details-marker]:hidden">
+                  <span className="label w-6 shrink-0 text-mute">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="text-lg font-semibold">{f.q}</span>
+                  <span className="ml-auto font-mono text-xl text-red transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="max-w-2xl pb-6 pl-11 text-mute">{f.a}</p>
+              </details>
+            ))}
+          </div>
         </section>
       </div>
-    </>
+    </div>
+  );
+}
+
+function SectionTitle({ n, children }: { n: string; children: React.ReactNode }) {
+  return (
+    <h2 className="flex items-baseline gap-4">
+      <span className="label text-red">{n}</span>
+      <span className="display text-3xl sm:text-5xl">{children}</span>
+    </h2>
   );
 }

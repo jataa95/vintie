@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProductCard } from "@/components/product-card";
+import { ArrowIcon } from "@/components/icons";
+import { ProductRail } from "@/components/product-rail";
 import { categoryLabel, getProduct, products, relatedProducts } from "@/lib/products";
 import { site } from "@/lib/site";
 import { ProductView } from "./product-view";
@@ -52,21 +53,21 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="mx-auto max-w-[1440px] px-4 pt-6 text-xs text-mute sm:px-6">
-        <ol className="flex flex-wrap items-center gap-1.5">
+      <nav aria-label="Breadcrumb" className="label mx-auto max-w-[1600px] px-4 py-4 text-mute sm:px-6 lg:px-10">
+        <ol className="flex flex-wrap items-center gap-2">
           <li>
-            <Link href="/shop" className="hover:text-ink">
+            <Link href="/shop" className="hover:text-fg">
               Shop
             </Link>
           </li>
           <li aria-hidden>/</li>
           <li>
-            <Link href={`/shop?c=${product.category}`} className="hover:text-ink">
+            <Link href={`/shop?c=${product.category}`} className="hover:text-fg">
               {categoryLabel(product.category)}
             </Link>
           </li>
           <li aria-hidden>/</li>
-          <li className="text-ink" aria-current="page">
+          <li className="text-fg" aria-current="page">
             {product.name}
           </li>
         </ol>
@@ -74,14 +75,19 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
 
       <ProductView product={product} />
 
-      <section className="border-t border-line bg-white">
-        <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6">
-          <p className="eyebrow text-red">Pairs well</p>
-          <h2 className="display mt-3 text-5xl sm:text-6xl">You may also like</h2>
-          <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 lg:grid-cols-4 lg:gap-x-4">
-            {relatedProducts(product.slug).map((p) => (
-              <ProductCard key={p.slug} product={p} />
-            ))}
+      <section className="border-t border-line py-20">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="label text-mute">Pairs well</p>
+              <h2 className="display mt-5 text-4xl sm:text-6xl">You may also like</h2>
+            </div>
+            <Link href="/shop" className="label link-underline inline-flex items-center gap-2 pb-1">
+              Shop all <ArrowIcon />
+            </Link>
+          </div>
+          <div className="mt-4">
+            <ProductRail products={relatedProducts(product.slug)} label="Related products" />
           </div>
         </div>
       </section>
